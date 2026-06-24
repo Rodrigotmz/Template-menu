@@ -1,0 +1,9 @@
+---
+/**
+ * / — redirects immediately to /menu.
+ *
+ * This keeps the QR code target (/menu) as the canonical URL
+ * while also making the root URL useful.
+ */
+return Astro.redirect("/menu", 301);
+---

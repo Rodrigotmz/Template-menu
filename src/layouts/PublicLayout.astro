@@ -1,0 +1,47 @@
+---
+/**
+ * PublicLayout
+ *
+ * Wraps all customer-facing pages (/menu).
+ * Injects CSS custom properties derived from restaurant_settings so theme
+ * colors apply at request time without a rebuild.
+ *
+ * Props:
+ *   settings  — RestaurantSettings row (fetched by the page)
+ *   title     — <title> tag value
+ */
+
+import type { RestaurantSettings } from "../types/index.ts";
+import "../styles/global.css";
+
+interface Props {
+  settings: RestaurantSettings;
+  title?: string;
+}
+
+const { settings, title } = Astro.props;
+const pageTitle = title ?? settings.name;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={settings.description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{pageTitle}</title>
+
+    <!-- Theme colors injected from DB at request time -->
+    <style>
+      :root {{
+        --color-primary:   {settings.primary_color};
+        --color-secondary: {settings.secondary_color};
+        --color-accent:    {settings.accent_color};
+      }}
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

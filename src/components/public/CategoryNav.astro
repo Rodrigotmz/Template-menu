@@ -1,0 +1,46 @@
+---
+/**
+ * CategoryNav
+ *
+ * Renders anchor links for each visible category.
+ * Used in the desktop sidebar only — lets customers jump directly
+ * to a section without scrolling.
+ *
+ * Anchors match the slugs generated in CategorySection.astro.
+ */
+
+import type { Category } from "../../types/index.ts";
+
+interface Props {
+  categories: Category[];
+}
+
+const { categories } = Astro.props;
+
+function toAnchor(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+---
+
+<nav aria-label="Menu sections">
+  <p class="text-[11px] uppercase tracking-widest text-[var(--color-muted)] font-medium mb-3">
+    Menu
+  </p>
+  <ul class="flex flex-col gap-0.5" role="list">
+    {
+      categories.map((category) => (
+        <li>
+          <a
+            href={`#${toAnchor(category.name)}`}
+            class="block text-[13px] text-[var(--color-muted)] hover:text-[var(--color-primary)] py-1 transition-colors leading-snug"
+          >
+            {category.name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

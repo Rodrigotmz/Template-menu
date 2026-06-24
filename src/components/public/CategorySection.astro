@@ -1,0 +1,71 @@
+---
+/**
+ * CategorySection
+ *
+ * Renders one category block: a heading and the list of its visible products.
+ * Invisible categories are filtered upstream; this component renders what it receives.
+ *
+ * The `id` attribute on the section enables anchor navigation from the
+ * sidebar category list on desktop.
+ */
+
+import type { CategoryWithProducts } from "../../types/index.ts";
+import ProductCard from "./ProductCard.astro";
+
+interface Props {
+  category: CategoryWithProducts;
+}
+
+const { category } = Astro.props;
+
+// Slug used as scroll anchor: e.g. "Tea & Infusions" → "tea-infusions"
+const anchor = category.name
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+---
+
+<section
+  id={anchor}
+  class="category-section scroll-mt-6"
+  aria-labelledby={`cat-heading-${category.id}`}
+>
+  <!-- Category heading -->
+  <div class="flex items-baseline gap-3 mb-1">
+    <h2
+      id={`cat-heading-${category.id}`}
+      class="font-display text-xl font-semibold text-[var(--color-primary)]"
+    >
+      {category.name}
+    </h2>
+  </div>
+
+  {
+    category.description && (
+      <p class="text-[13px] text-[var(--color-muted)] mb-3 leading-relaxed">
+        {category.description}
+      </p>
+    )
+  }
+
+  <!-- Hairline under category heading -->
+  <div class="border-t border-[var(--color-primary)] opacity-20 mb-1"></div>
+
+  <!-- Products -->
+  {
+    category.products.length > 0 ? (
+      <div>
+        {category.products.map((product, index) => (
+          <ProductCard
+            product={product}
+            isLast={index === category.products.length - 1}
+          />
+        ))}
+      </div>
+    ) : (
+      <p class="py-6 text-[13px] text-[var(--color-muted)]">
+        No items available in this category right now.
+      </p>
+    )
+  }
+</section>

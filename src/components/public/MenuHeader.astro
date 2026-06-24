@@ -1,0 +1,138 @@
+---
+/**
+ * MenuHeader
+ *
+ * Displays the restaurant identity at the top of the public menu page.
+ * On mobile: stacked, centered.
+ * On desktop: this content lives in the sticky sidebar (not rendered here again).
+ *
+ * Contains:
+ *   - Logo (optional)
+ *   - Restaurant name
+ *   - Description
+ *   - Address
+ *   - Business hours
+ *   - WhatsApp / phone contact
+ *
+ * All fields are optional at the display level — missing values are skipped cleanly.
+ */
+
+import type { RestaurantSettings } from "../../types/index.ts";
+import MapPin from "@lucide/astro/MapPin";
+import Clock from "@lucide/astro/Clock";
+import Phone from "@lucide/astro/Phone";
+
+interface Props {
+  settings: RestaurantSettings;
+  /** When true, renders a compact version for the sidebar */
+  compact?: boolean;
+}
+
+const { settings, compact = false } = Astro.props;
+---
+
+<header class:list={[compact ? "" : "pt-8 pb-6 px-5"]}>
+  <!-- Logo -->
+  {
+    settings.logo_url && (
+      <div class:list={["mb-4", compact ? "mb-3" : ""]}>
+        <img
+          src={settings.logo_url}
+          alt={`${settings.name} logo`}
+          class:list={[
+            "object-contain",
+            compact ? "h-10 w-auto" : "h-14 w-auto",
+          ]}
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    )
+  }
+
+  <!-- Restaurant name -->
+  {
+    settings.name && (
+      <h1
+        class:list={[
+          "font-display font-semibold text-[var(--color-primary)] leading-tight",
+          compact ? "text-xl mb-1" : "text-3xl mb-2",
+        ]}
+      >
+        {settings.name}
+      </h1>
+    )
+  }
+
+  <!-- Description -->
+  {
+    settings.description && (
+      <p
+        class:list={[
+          "text-[var(--color-muted)] leading-relaxed",
+          compact ? "text-[13px] mb-4" : "text-sm mb-5",
+        ]}
+      >
+        {settings.description}
+      </p>
+    )
+  }
+
+  <!-- Meta info: address, hours, contact -->
+  <div
+    class:list={[
+      "flex flex-col gap-2",
+      compact ? "text-[12px]" : "text-[13px]",
+    ]}
+  >
+    {
+      settings.address && (
+        <div class="flex items-start gap-2 text-[var(--color-muted)]">
+          <MapPin
+            class="shrink-0 mt-0.5"
+            size={compact ? 13 : 14}
+            stroke-width={1.75}
+          />
+          <span>{settings.address}</span>
+        </div>
+      )
+    }
+
+    {
+      settings.schedule && (
+        <div class="flex items-start gap-2 text-[var(--color-muted)]">
+          <Clock
+            class="shrink-0 mt-0.5"
+            size={compact ? 13 : 14}
+            stroke-width={1.75}
+          />
+          <span class="whitespace-pre-line">{settings.schedule}</span>
+        </div>
+      )
+    }
+
+    {
+      (settings.whatsapp || settings.phone) && (
+        <div class="flex items-start gap-2 text-[var(--color-muted)]">
+          <Phone
+            class="shrink-0 mt-0.5"
+            size={compact ? 13 : 14}
+            stroke-width={1.75}
+          />
+          {settings.whatsapp ? (
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[var(--color-primary)] transition-colors underline underline-offset-2"
+            >
+              {settings.phone || settings.whatsapp}
+            </a>
+          ) : (
+            <span>{settings.phone}</span>
+          )}
+        </div>
+      )
+    }
+  </div>
+</header>

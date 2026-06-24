@@ -1,0 +1,102 @@
+---
+/**
+ * ProductCard
+ *
+ * Renders a single product entry on the public menu.
+ *
+ * Rules:
+ *   - is_visible = false → caller must not pass this product (filtered upstream)
+ *   - is_available = false → renders with "Unavailable today" badge, price dimmed
+ *   - image_url is optional; no image = text-only layout, no empty box
+ *
+ * Design:
+ *   Product name and price sit on the same row, price right-aligned in accent color.
+ *   Description below, in muted tone. Image (when present) is to the right on ≥sm.
+ *   A hairline rule separates products within a category.
+ */
+
+import type { Product } from "../../types/index.ts";
+
+interface Props {
+  product: Product;
+  isLast: boolean;
+}
+
+const { product, isLast } = Astro.props;
+
+const formattedPrice = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+}).format(product.price);
+---
+
+<article
+  class:list={[
+    "product-block py-4",
+    !isLast && "border-b border-[var(--color-rule)]",
+    !product.is_available && "opacity-75",
+  ]}
+>
+  <div class="flex gap-4 items-start">
+    <!-- Text content -->
+    <div class="flex-1 min-w-0">
+      <!-- Name + Price row -->
+      <div class="flex items-baseline justify-between gap-3">
+        <h3
+          class:list={[
+            "text-[15px] font-medium leading-snug text-[var(--color-primary)]",
+            !product.is_available && "text-[var(--color-muted)]",
+          ]}
+        >
+          {product.name}
+        </h3>
+        <span
+          class:list={[
+            "text-[15px] font-medium tabular-nums shrink-0",
+            product.is_available
+              ? "text-[var(--color-accent)]"
+              : "text-[var(--color-muted)]",
+          ]}
+        >
+          {formattedPrice}
+        </span>
+      </div>
+
+      <!-- Description -->
+      {
+        product.description && (
+          <p class="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
+            {product.description}
+          </p>
+        )
+      }
+
+      <!-- Unavailable badge -->
+      {
+        !product.is_available && (
+          <p class="mt-2 text-[12px] font-medium uppercase tracking-wide text-[var(--color-muted)]">
+            Unavailable today
+          </p>
+        )
+      }
+    </div>
+
+    <!-- Product image (optional) -->
+    {
+      product.image_url && (
+        <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-[var(--radius-md)] overflow-hidden bg-[var(--color-rule)]">
+          <img
+            src={product.image_url}
+            alt={product.name}
+            width="96"
+            height="96"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      )
+    }
+  </div>
+</article>

@@ -1,0 +1,19 @@
+---
+/**
+ * /print — Printable menu view (Phase 5)
+ *
+ * Placeholder to keep the router complete. Full implementation in Phase 5.
+ */
+
+import PrintLayout from "../layouts/PrintLayout.astro";
+import { getSettings } from "../lib/repositories/settings.ts";
+
+const settings = getSettings();
+---
+
+<PrintLayout settings={settings}>
+  <main style="padding: 2rem; font-family: serif;">
+    <h1>{settings.name}</h1>
+    <p>Printable menu — implemented in Phase 5.</p>
+  </main>
+</PrintLayout>
