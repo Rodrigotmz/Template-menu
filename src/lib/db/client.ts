@@ -21,6 +21,12 @@ const DATABASE_PATH = process.env["DATABASE_PATH"] ?? "./database.sqlite";
 
 let instance: Database.Database | null = null;
 
+function applySchema(target: Database.Database): void {
+  const schemaPath = resolve(process.cwd(), "src/lib/db/schema.sql");
+  const schema = readFileSync(schemaPath, "utf-8");
+  target.exec(schema);
+}
+
 function getDb(): Database.Database {
   if (instance) return instance;
 
@@ -29,6 +35,7 @@ function getDb(): Database.Database {
   // Performance and safety pragmas
   instance.pragma("journal_mode = WAL");
   instance.pragma("foreign_keys = ON");
+  applySchema(instance);
 
   return instance;
 }
@@ -40,7 +47,5 @@ export const db = getDb();
  * Called by the init script; safe to call multiple times (uses IF NOT EXISTS).
  */
 export function runSchema(): void {
-  const schemaPath = resolve(process.cwd(), "src/lib/db/schema.sql");
-  const schema = readFileSync(schemaPath, "utf-8");
-  db.exec(schema);
+  applySchema(getDb());
 }

@@ -8,7 +8,6 @@
  *   npm run db:init
  */
 
-import "dotenv/config";
 import { runSchema } from "../src/lib/db/client.ts";
 
 console.log("Initializing database...");

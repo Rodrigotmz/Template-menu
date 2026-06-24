@@ -1,0 +1,64 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { requireAuth } from "../../../lib/auth/guard.ts";
+import { getSettings } from "../../../lib/repositories/settings.ts";
+import { ArrowLeft } from "@lucide/astro";
+
+const result = await requireAuth(Astro.cookies, Astro.redirect);
+if (result instanceof Response) return result;
+
+const settings = getSettings();
+const error = Astro.url.searchParams.get("error");
+---
+
+<AdminLayout title="New Category" settings={settings} activeSection="categories">
+  <div class="mb-6">
+    <a href="/admin/categories" class="inline-flex items-center gap-1.5 text-[13px] text-[#8a8278] hover:text-[#1a1a1a] transition-colors mb-4">
+      <ArrowLeft size={14} />
+      Back to categories
+    </a>
+    <h1 class="text-xl font-semibold text-[#1a1a1a]">New category</h1>
+  </div>
+
+  {error && (
+    <div class="bg-red-50 text-red-800 border border-red-200 rounded-lg px-4 py-3 mb-5 text-[13px]">
+      Please provide a category name.
+    </div>
+  )}
+
+  <div class="bg-white border border-[#e8e2d9] rounded-xl p-5 sm:p-6 max-w-xl">
+    <form method="POST" action="/api/categories/create">
+      <div class="flex flex-col gap-4 mb-6">
+        <div>
+          <label class="block text-[13px] font-medium text-[#1a1a1a] mb-1.5" for="name">Name <span class="text-red-500">*</span></label>
+          <input type="text" id="name" name="name" required
+            class="w-full px-3 py-2.5 border border-[#e8e2d9] rounded-lg text-[14px] text-[#1a1a1a] bg-[#faf8f5] outline-none focus:border-[#1a1a1a] transition-colors" />
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-[#1a1a1a] mb-1.5" for="description">Description</label>
+          <textarea id="description" name="description" rows="2"
+            class="w-full px-3 py-2.5 border border-[#e8e2d9] rounded-lg text-[14px] text-[#1a1a1a] bg-[#faf8f5] outline-none focus:border-[#1a1a1a] transition-colors resize-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-[13px] font-medium text-[#1a1a1a] mb-1.5" for="sort_order">Sort order</label>
+          <input type="number" id="sort_order" name="sort_order" min="0" value="0"
+            class="w-full px-3 py-2.5 border border-[#e8e2d9] rounded-lg text-[14px] text-[#1a1a1a] bg-[#faf8f5] outline-none focus:border-[#1a1a1a] transition-colors" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 mb-6 pt-2 border-t border-[#e8e2d9]">
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" name="is_visible" value="1" checked class="w-4 h-4 accent-[#1a1a1a]" />
+          <span class="text-[13px] text-[#1a1a1a]">Visible on menu</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="submit" class="px-5 py-2.5 bg-[#1a1a1a] text-white text-[13px] font-medium rounded-lg hover:bg-[#333] transition-colors">
+          Create category
+        </button>
+        <a href="/admin/categories" class="px-5 py-2.5 text-[13px] text-[#8a8278] hover:text-[#1a1a1a] transition-colors">Cancel</a>
+      </div>
+    </form>
+  </div>
+</AdminLayout>

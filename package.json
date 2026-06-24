@@ -6,8 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "db:init": "npx tsx scripts/init-db.ts",
-    "db:seed": "npx tsx scripts/seed.ts"
+    "db:init": "node --import tsx ./scripts/init-db.ts",
+    "db:seed": "node --import tsx ./scripts/seed.ts"
   },
   "dependencies": {
     "@astrojs/node": "^8.3.4",

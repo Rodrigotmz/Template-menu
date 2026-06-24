@@ -1,7 +1,6 @@
 ---
 /**
- * PrintLayout — placeholder for Phase 5.
- * Stripped-down layout for /print page.
+ * PrintLayout — clean layout for /print page
  */
 import type { RestaurantSettings } from "../types/index.ts";
 import "../styles/global.css";
@@ -19,11 +18,22 @@ const { settings } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{settings.name} — Menu</title>
-    <style>
+    <style define:vars={{
+      colorPrimary: settings.primary_color,
+      colorSecondary: settings.secondary_color,
+      colorAccent: settings.accent_color,
+    }}>
       :root {
-        --color-primary:   {settings.primary_color};
-        --color-secondary: {settings.secondary_color};
-        --color-accent:    {settings.accent_color};
+        --color-primary: var(--colorPrimary);
+        --color-secondary: var(--colorSecondary);
+        --color-accent: var(--colorAccent);
+      }
+      body {
+        padding: 1.5rem 1.25rem;
+        background: #fff;
+      }
+      @media (min-width: 640px) {
+        body { padding: 2.5rem 2rem; }
       }
     </style>
   </head>

@@ -1,17 +1,37 @@
 ---
 /**
- * AdminLayout — placeholder for Phase 4.
- * Wraps all /admin/* pages with nav and session context.
+ * AdminLayout — full implementation.
+ * Sidebar navigation + main content area.
+ * Mobile: bottom nav or hamburger. Desktop: fixed left sidebar.
  */
 import type { RestaurantSettings } from "../types/index.ts";
 import "../styles/global.css";
+import {
+  UtensilsCrossed,
+  LayoutGrid,
+  ShoppingBag,
+  Settings,
+  QrCode,
+  Printer,
+  LogOut,
+  Menu,
+  X,
+} from "@lucide/astro";
 
 interface Props {
   title: string;
   settings?: RestaurantSettings;
+  activeSection?: "products" | "categories" | "settings" | "qr";
 }
 
-const { title } = Astro.props;
+const { title, settings, activeSection } = Astro.props;
+
+const nav = [
+  { href: "/admin/products", label: "Products", section: "products", Icon: ShoppingBag },
+  { href: "/admin/categories", label: "Categories", section: "categories", Icon: LayoutGrid },
+  { href: "/admin/settings", label: "Settings", section: "settings", Icon: Settings },
+  { href: "/admin/qr", label: "QR Code", section: "qr", Icon: QrCode },
+];
 ---
 
 <!doctype html>
@@ -19,16 +39,140 @@ const { title } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{title} — Admin</title>
     <style>
       :root {
         --color-primary:   #1a1a1a;
         --color-secondary: #faf8f5;
         --color-accent:    #c8a96e;
+        --color-surface:   #ffffff;
+        --color-rule:      #e8e2d9;
+        --color-muted:     #8a8278;
+        --color-text:      #1a1a1a;
+        --font-display: 'Lora', Georgia, serif;
+        --font-body:    'Inter', system-ui, -apple-system, sans-serif;
+        --admin-sidebar: 220px;
       }
     </style>
   </head>
-  <body>
-    <slot />
+  <body class="bg-[#f5f3ef] min-h-screen font-sans">
+
+    <!-- ── Mobile header ──────────────────────────────────────────────── -->
+    <header class="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-[#e8e2d9] px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <UtensilsCrossed size={18} class="text-[#c8a96e]" />
+        <span class="font-medium text-sm text-[#1a1a1a]">{settings?.name ?? "Admin"}</span>
+      </div>
+      <button id="mobile-menu-btn" class="p-1.5 rounded text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef] transition-colors" aria-label="Open menu">
+        <Menu size={20} />
+      </button>
+    </header>
+
+    <!-- ── Mobile drawer ──────────────────────────────────────────────── -->
+    <div id="mobile-overlay" class="lg:hidden fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/30 backdrop-blur-sm" id="overlay-bg"></div>
+      <nav class="absolute right-0 top-0 bottom-0 w-64 bg-white shadow-xl flex flex-col">
+        <div class="flex items-center justify-between px-5 h-14 border-b border-[#e8e2d9]">
+          <span class="text-sm font-medium text-[#1a1a1a]">Navigation</span>
+          <button id="mobile-close-btn" class="p-1.5 rounded text-[#8a8278] hover:text-[#1a1a1a]" aria-label="Close menu">
+            <X size={18} />
+          </button>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 px-3">
+          {nav.map(({ href, label, section, Icon }) => (
+            <a
+              href={href}
+              class:list={[
+                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm mb-0.5 transition-colors",
+                activeSection === section
+                  ? "bg-[#1a1a1a] text-white"
+                  : "text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef]"
+              ]}
+            >
+              <Icon size={16} />
+              {label}
+            </a>
+          ))}
+        </div>
+        <div class="border-t border-[#e8e2d9] p-3 flex flex-col gap-1">
+          <a href="/menu" target="_blank" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef] transition-colors">
+            <Printer size={16} />
+            View menu
+          </a>
+          <form method="POST" action="/api/auth/logout">
+            <button type="submit" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef] transition-colors">
+              <LogOut size={16} />
+              Sign out
+            </button>
+          </form>
+        </div>
+      </nav>
+    </div>
+
+    <!-- ── Desktop sidebar ────────────────────────────────────────────── -->
+    <aside class="hidden lg:flex fixed left-0 top-0 bottom-0 w-[220px] bg-white border-r border-[#e8e2d9] flex-col z-30">
+      <!-- Brand -->
+      <div class="px-5 py-5 border-b border-[#e8e2d9]">
+        <div class="flex items-center gap-2 mb-0.5">
+          <UtensilsCrossed size={16} class="text-[#c8a96e] shrink-0" />
+          <span class="text-[13px] font-semibold text-[#1a1a1a] truncate">{settings?.name ?? "Restaurant"}</span>
+        </div>
+        <p class="text-[11px] text-[#8a8278] pl-6">Admin panel</p>
+      </div>
+
+      <!-- Nav links -->
+      <nav class="flex-1 overflow-y-auto py-4 px-3">
+        {nav.map(({ href, label, section, Icon }) => (
+          <a
+            href={href}
+            class:list={[
+              "flex items-center gap-3 px-3 py-2 rounded-md text-[13px] mb-0.5 transition-colors",
+              activeSection === section
+                ? "bg-[#1a1a1a] text-white font-medium"
+                : "text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef]"
+            ]}
+          >
+            <Icon size={15} />
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Bottom actions -->
+      <div class="border-t border-[#e8e2d9] p-3 flex flex-col gap-0.5">
+        <a href="/menu" target="_blank" class="flex items-center gap-3 px-3 py-2 rounded-md text-[13px] text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef] transition-colors">
+          <Printer size={15} />
+          View menu
+        </a>
+        <form method="POST" action="/api/auth/logout">
+          <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[13px] text-[#8a8278] hover:text-[#1a1a1a] hover:bg-[#f5f3ef] transition-colors">
+            <LogOut size={15} />
+            Sign out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- ── Main content ────────────────────────────────────────────────── -->
+    <div class="lg:pl-[220px] pt-14 lg:pt-0 min-h-screen">
+      <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 lg:py-8">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      const btn = document.getElementById('mobile-menu-btn');
+      const overlay = document.getElementById('mobile-overlay');
+      const bg = document.getElementById('overlay-bg');
+      const closeBtn = document.getElementById('mobile-close-btn');
+
+      function openMenu() { overlay?.classList.remove('hidden'); }
+      function closeMenu() { overlay?.classList.add('hidden'); }
+
+      btn?.addEventListener('click', openMenu);
+      closeBtn?.addEventListener('click', closeMenu);
+      bg?.addEventListener('click', closeMenu);
+    </script>
   </body>
 </html>

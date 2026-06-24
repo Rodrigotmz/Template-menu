@@ -1,0 +1,72 @@
+---
+/**
+ * /admin/qr — QR code page
+ */
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { requireAuth } from "../../lib/auth/guard.ts";
+import { getSettings } from "../../lib/repositories/settings.ts";
+import { generateMenuQrDataUrl } from "../../lib/qr/generate.ts";
+import { Download, Printer, ExternalLink } from "@lucide/astro";
+
+const result = await requireAuth(Astro.cookies, Astro.redirect);
+if (result instanceof Response) return result;
+
+const settings = getSettings();
+const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? "http://localhost:4321";
+const menuUrl = `${siteUrl.replace(/\/$/, "")}/menu`;
+const qrDataUrl = await generateMenuQrDataUrl(siteUrl);
+---
+
+<AdminLayout title="QR Code" settings={settings} activeSection="qr">
+  <div class="mb-6">
+    <h1 class="text-xl font-semibold text-[#1a1a1a]">QR Code</h1>
+    <p class="text-[13px] text-[#8a8278] mt-0.5">Customers scan this to view your menu</p>
+  </div>
+
+  <div class="max-w-sm">
+    <div class="bg-white border border-[#e8e2d9] rounded-xl p-6 text-center mb-4">
+      <!-- QR Code image -->
+      <div class="inline-block p-3 bg-white border border-[#e8e2d9] rounded-lg mb-4">
+        <img src={qrDataUrl} alt="Menu QR code" width="200" height="200" class="block" />
+      </div>
+
+      <!-- URL display -->
+      <p class="text-[11px] text-[#8a8278] uppercase tracking-wider font-medium mb-1">Points to</p>
+      <a href={menuUrl} target="_blank" class="inline-flex items-center gap-1 text-[13px] text-[#c8a96e] hover:underline break-all">
+        {menuUrl}
+        <ExternalLink size={11} class="shrink-0" />
+      </a>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-col gap-2">
+      <a
+        href="/api/qr/download"
+        download="menu-qr.png"
+        class="flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1a1a1a] text-white text-[13px] font-medium rounded-lg hover:bg-[#333] transition-colors"
+      >
+        <Download size={14} />
+        Download PNG
+      </a>
+
+      <button
+        onclick="window.print()"
+        class="flex items-center justify-center gap-2 px-4 py-2.5 border border-[#e8e2d9] text-[13px] text-[#1a1a1a] font-medium rounded-lg hover:bg-[#f5f3ef] transition-colors"
+      >
+        <Printer size={14} />
+        Print QR code
+      </button>
+    </div>
+
+    <p class="text-[12px] text-[#8a8278] mt-4 text-center leading-relaxed">
+      The QR code URL never changes. Print once and it stays valid even when your menu is updated.
+    </p>
+  </div>
+</AdminLayout>
+
+<style>
+  @media print {
+    /* Show only the QR card when printing from this page */
+    .no-print { display: none !important; }
+  }
+</style>

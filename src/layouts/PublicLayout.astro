@@ -33,12 +33,16 @@ const pageTitle = title ?? settings.name;
     <title>{pageTitle}</title>
 
     <!-- Theme colors injected from DB at request time -->
-    <style>
-      :root {{
-        --color-primary:   {settings.primary_color};
-        --color-secondary: {settings.secondary_color};
-        --color-accent:    {settings.accent_color};
-      }}
+    <style define:vars={{
+      colorPrimary: settings.primary_color,
+      colorSecondary: settings.secondary_color,
+      colorAccent: settings.accent_color,
+    }}>
+      :root {
+        --color-primary: var(--colorPrimary);
+        --color-secondary: var(--colorSecondary);
+        --color-accent: var(--colorAccent);
+      }
     </style>
   </head>
   <body>
